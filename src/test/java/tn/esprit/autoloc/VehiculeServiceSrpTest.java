@@ -8,6 +8,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.AgenceRepository;
+import tn.esprit.autoloc.repository.EquipementRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
 import tn.esprit.autoloc.service.VehiculeServiceImpl;
 import tn.esprit.autoloc.service.journalisation.JournalisationService;
@@ -29,6 +30,9 @@ class VehiculeServiceSrpTest {
     @Mock
     private AgenceRepository agenceRepository;
 
+    @Mock
+    private EquipementRepository equipementRepository;
+
     private VehiculeValidator vehiculeValidator;
     private JournalisationService journalisationService;
     private VehiculeServiceImpl vehiculeService;
@@ -37,7 +41,7 @@ class VehiculeServiceSrpTest {
     void setUp() {
         vehiculeValidator = new VehiculeValidator();
         journalisationService = mock(JournalisationService.class);
-        vehiculeService = new VehiculeServiceImpl(vehiculeRepository, agenceRepository, vehiculeValidator, journalisationService);
+        vehiculeService = new VehiculeServiceImpl(vehiculeRepository, agenceRepository, equipementRepository, vehiculeValidator, journalisationService);
     }
 
     @Test

@@ -2,7 +2,9 @@ package tn.esprit.autoloc.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.repository.AgenceRepository;
 import tn.esprit.autoloc.repository.EmployeRepository;
 import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
@@ -13,6 +15,7 @@ import java.util.List;
 public class EmployeServiceImpl implements IEmployeService {
 
     private final EmployeRepository employeRepository;
+    private final AgenceRepository agenceRepository;
 
     @Override
     public List<Employe> retrieveAllEmployes() {
@@ -40,6 +43,22 @@ public class EmployeServiceImpl implements IEmployeService {
 
     @Override
     public Employe modifyEmploye(Employe employe) {
+        return employeRepository.save(employe);
+    }
+
+    @Override
+    public Employe desaffecterEmploye(Long idEmploye) {
+        Employe employe = retrieveEmploye(idEmploye);
+        employe.setAgence(null);
+        return employeRepository.save(employe);
+    }
+
+    @Override
+    public Employe affecterEmploye(Long idEmploye, Long idAgence) {
+        Employe employe = retrieveEmploye(idEmploye);
+        Agence agence = agenceRepository.findById(idAgence)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable avec l'id : " + idAgence));
+        employe.setAgence(agence);
         return employeRepository.save(employe);
     }
 }

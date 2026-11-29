@@ -3,13 +3,16 @@ package tn.esprit.autoloc.service;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.AgenceRepository;
+import tn.esprit.autoloc.repository.EquipementRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
 import tn.esprit.autoloc.service.journalisation.JournalisationService;
 import tn.esprit.autoloc.service.validation.VehiculeValidator;
 import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,6 +28,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
     private final VehiculeRepository vehiculeRepository;
     private final AgenceRepository agenceRepository;
+    private final EquipementRepository equipementRepository;
     private final VehiculeValidator vehiculeValidator;
     private final JournalisationService journalisationService;
 
@@ -85,13 +89,58 @@ public class VehiculeServiceImpl implements IVehiculeService {
         return vehiculeRepository.save(vehicule);
     }
 
+    /**
+     * Scénario 2 : Rattachement d'un véhicule neuf à une agence (ex: agence de Sfax).
+     */
     @Override
-    public void affecterVehiculeAAgence(Long idVehicule, Long idAgence) {
+    public Vehicule affecterVehicule(Long idVehicule, Long idAgence) {
         Vehicule vehicule = retrieveVehicule(idVehicule);
         Agence agence = agenceRepository.findById(idAgence)
                 .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable avec l'id : " + idAgence));
         vehicule.setAgence(agence);
-        vehiculeRepository.save(vehicule);
         journalisationService.journaliser("Affectation du véhicule " + idVehicule + " à l'agence " + idAgence);
+        return vehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    public void affecterVehiculeAAgence(Long idVehicule, Long idAgence) {
+        affecterVehicule(idVehicule, idAgence);
+    }
+
+    /**
+     * Scénario 3 : Installation d'un équipement (ex: siège bébé) sur un véhicule (@ManyToMany).
+     */
+    @Override
+    public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = retrieveVehicule(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement introuvable avec l'id : " + idEquipement));
+
+        if (vehicule.getEquipements() == null) {
+            vehicule.setEquipements(new ArrayList<>());
+        }
+        boolean dejaAssigne = vehicule.getEquipements().stream()
+                .anyMatch(e -> e.getIdEquipement() != null && e.getIdEquipement().equals(idEquipement));
+        if (!dejaAssigne) {
+            vehicule.getEquipements().add(equipement);
+        }
+        journalisationService.journaliser("Installation de l'équipement " + idEquipement + " sur le véhicule " + idVehicule);
+        return vehiculeRepository.save(vehicule);
+    }
+
+    /**
+     * Scénario 3 : Retrait d'un équipement (ex: siège bébé) du véhicule au retour (@ManyToMany).
+     */
+    @Override
+    public Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = retrieveVehicule(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement introuvable avec l'id : " + idEquipement));
+
+        if (vehicule.getEquipements() != null) {
+            vehicule.getEquipements().removeIf(e -> e.getIdEquipement() != null && e.getIdEquipement().equals(idEquipement));
+        }
+        journalisationService.journaliser("Retrait de l'équipement " + idEquipement + " du véhicule " + idVehicule);
+        return vehiculeRepository.save(vehicule);
     }
 }

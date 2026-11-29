@@ -59,4 +59,28 @@ public class VehiculeRestController {
                                        @PathVariable("agence-id") Long agenceId) {
         vehiculeService.affecterVehiculeAAgence(vehiculeId, agenceId);
     }
+
+    // http://localhost:8089/gestionprojets/vehicule/affecter-vehicule/1/2
+    @Operation(summary = "Rattacher un véhicule à une agence (Scénario 2)", description = "Associe le véhicule neuf à son agence de rattachement (ex: agence de Sfax)")
+    @PutMapping("/affecter-vehicule/{vehicule-id}/{agence-id}")
+    public Vehicule affecterVehicule(@PathVariable("vehicule-id") Long vehiculeId,
+                                     @PathVariable("agence-id") Long agenceId) {
+        return vehiculeService.affecterVehicule(vehiculeId, agenceId);
+    }
+
+    // http://localhost:8089/gestionprojets/vehicule/affecter-equipement/1/2
+    @Operation(summary = "Installer un équipement sur un véhicule (Scénario 3)", description = "Associe un équipement (ex: siège bébé) à un véhicule loué (@ManyToMany)")
+    @PutMapping("/affecter-equipement/{vehicule-id}/{equipement-id}")
+    public Vehicule affecterEquipement(@PathVariable("vehicule-id") Long vehiculeId,
+                                       @PathVariable("equipement-id") Long equipementId) {
+        return vehiculeService.affecterEquipement(vehiculeId, equipementId);
+    }
+
+    // http://localhost:8089/gestionprojets/vehicule/desaffecter-equipement/1/2
+    @Operation(summary = "Retirer un équipement d'un véhicule (Scénario 3)", description = "Retire un équipement (ex: siège bébé) du véhicule au retour (@ManyToMany)")
+    @PutMapping("/desaffecter-equipement/{vehicule-id}/{equipement-id}")
+    public Vehicule desaffecterEquipement(@PathVariable("vehicule-id") Long vehiculeId,
+                                          @PathVariable("equipement-id") Long equipementId) {
+        return vehiculeService.desaffecterEquipement(vehiculeId, equipementId);
+    }
 }
