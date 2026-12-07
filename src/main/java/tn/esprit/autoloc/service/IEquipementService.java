@@ -17,4 +17,7 @@ public interface IEquipementService {
     Equipement modifyEquipement(Equipement equipement);
 
     void affecterEquipementAVehicule(Long idEquipement, Long idVehicule);
+
+    // Cours JPQL / Native Query : INSERT
+    int insertEquipementNative(String libelle);
 }

@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.EquipementRepository;
@@ -60,5 +61,11 @@ public class EquipementServiceImpl implements IEquipementService {
             vehicule.getEquipements().add(equipement);
             vehiculeRepository.save(vehicule);
         }
+    }
+
+    @Override
+    @Transactional
+    public int insertEquipementNative(String libelle) {
+        return equipementRepository.insertEquipementNative(libelle);
     }
 }

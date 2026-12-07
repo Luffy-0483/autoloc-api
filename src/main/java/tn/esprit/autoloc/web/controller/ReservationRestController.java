@@ -78,4 +78,34 @@ public class ReservationRestController {
             @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return reservationService.findByDateFinBefore(date);
     }
+
+    // ==================== ATELIER & COURS JPQL ====================
+
+    // Atelier JPQL 2 : Afficher les réservations effectuées par un client
+    @Operation(summary = "Réservations d'un client via JPQL (Atelier 2)", description = "Retourne toutes les réservations effectuées par un client donné")
+    @GetMapping("/jpql/par-client/{client-id}")
+    public List<Reservation> getReservationsByClient(@PathVariable("client-id") Long idClient) {
+        return reservationService.getReservationsByClient(idClient);
+    }
+
+    // Atelier JPQL 4 : Compter le nombre de réservations effectuées par chaque client
+    @Operation(summary = "Nombre de réservations par client via JPQL GROUP BY (Atelier 4)", description = "Retourne pour chaque client son nom et le nombre total de ses réservations")
+    @GetMapping("/jpql/count-par-client")
+    public List<Object[]> countReservationsByClient() {
+        return reservationService.countReservationsByClient();
+    }
+
+    // Cours JPQL : Fonctions temporelles (CURRENT_DATE)
+    @Operation(summary = "Réservations à venir via CURRENT_DATE (JPQL)", description = "Retourne les réservations dont la date de début est postérieure à la date courante")
+    @GetMapping("/jpql/a-venir")
+    public List<Reservation> findUpcomingReservations() {
+        return reservationService.findUpcomingReservations();
+    }
+
+    // Cours JPQL : Fonctions temporelles FUNCTION('MONTH', ...) & FUNCTION('YEAR', ...)
+    @Operation(summary = "Réservations du mois en cours via FUNCTION() (JPQL)", description = "Retourne les réservations démarrant durant le mois et l'année courants")
+    @GetMapping("/jpql/mois-courant")
+    public List<Reservation> findReservationsOfCurrentMonth() {
+        return reservationService.findReservationsOfCurrentMonth();
+    }
 }

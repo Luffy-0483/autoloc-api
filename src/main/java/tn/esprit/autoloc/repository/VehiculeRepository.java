@@ -1,10 +1,17 @@
 package tn.esprit.autoloc.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.web.dto.CategorieTarifMoyenDTO;
+import tn.esprit.autoloc.web.dto.VehiculeStatsDTO;
+import tn.esprit.autoloc.web.dto.VehiculeTarifDTO;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -59,4 +66,43 @@ public interface VehiculeRepository extends JpaRepository<Vehicule, Long> {
 
     // Scénario 18 : Afficher les véhicules classés par tarif décroissant
     List<Vehicule> findAllByOrderByTarifJournalierDesc();
+
+    // ==================== ATELIER & COURS SPRING DATA JPA - JPQL ====================
+
+    // Atelier JPQL 1 : Afficher les véhicules appartenant à une agence donnée
+    @Query("SELECT v FROM Vehicule v WHERE v.agence.idAgence = :idAgence")
+    List<Vehicule> getVehiculesByAgence(@Param("idAgence") Long idAgence);
+
+    // Atelier JPQL 3 : Compter le nombre de véhicules de chaque agence (GROUP BY)
+    @Query("SELECT a.nom, COUNT(v) FROM Agence a LEFT JOIN a.vehicules v GROUP BY a.idAgence, a.nom")
+    List<Object[]> countVehiculesByAgence();
+
+    // Cours JPQL : Projection DTO avec jointure (SELECT NEW ... JOIN)
+    @Query("SELECT new tn.esprit.autoloc.web.dto.VehiculeTarifDTO(v.immatriculation, v.marque, v.modele, v.tarifJournalier, a.nom) " +
+           "FROM Vehicule v JOIN v.agence a ORDER BY v.tarifJournalier ASC")
+    List<VehiculeTarifDTO> findVehiculesTarifWithAgence();
+
+    // Cours JPQL : Requête imbriquée (Subquery) + ORDER BY
+    @Query("SELECT v FROM Vehicule v WHERE v.tarifJournalier > (SELECT AVG(v2.tarifJournalier) FROM Vehicule v2) " +
+           "ORDER BY v.tarifJournalier DESC")
+    List<Vehicule> findVehiculesAboveAverageTarif();
+
+    // Cours JPQL : MEMBER OF sur relation @ManyToMany (Vehicule <-> Equipement)
+    @Query("SELECT v FROM Vehicule v WHERE :equipement MEMBER OF v.equipements")
+    List<Vehicule> findVehiculesByEquipement(@Param("equipement") Equipement equipement);
+
+    // Cours JPQL : Fonctions d'agrégation (COUNT, AVG, MAX, MIN) dans un DTO
+    @Query("SELECT new tn.esprit.autoloc.web.dto.VehiculeStatsDTO(COUNT(v), AVG(v.tarifJournalier), MAX(v.tarifJournalier), MIN(v.tarifJournalier)) " +
+           "FROM Vehicule v")
+    VehiculeStatsDTO getVehiculeStats();
+
+    // Cours JPQL : GROUP BY & HAVING avec DTO
+    @Query("SELECT new tn.esprit.autoloc.web.dto.CategorieTarifMoyenDTO(v.categorie, AVG(v.tarifJournalier)) " +
+           "FROM Vehicule v GROUP BY v.categorie HAVING AVG(v.tarifJournalier) > :seuil")
+    List<CategorieTarifMoyenDTO> findCategoriesWithHighAverageTarif(@Param("seuil") Double seuil);
+
+    // Cours JPQL : UPDATE avec @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE Vehicule v SET v.statut = :statut WHERE v.idVehicule = :idVehicule")
+    int updateStatutVehicule(@Param("statut") StatutVehicule statut, @Param("idVehicule") Long idVehicule);
 }

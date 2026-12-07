@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service.isp;
 
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 
 /**
@@ -18,4 +19,7 @@ public interface IVehiculeGestionService {
     Vehicule modifyVehicule(Vehicule vehicule);
 
     void removeVehicule(Long idVehicule);
+
+    // Cours JPQL : UPDATE avec @Modifying
+    int updateStatutVehicule(StatutVehicule statut, Long idVehicule);
 }

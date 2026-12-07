@@ -59,4 +59,11 @@ public class EquipementRestController {
                                            @PathVariable("vehicule-id") Long vehiculeId) {
         equipementService.affecterEquipementAVehicule(equipementId, vehiculeId);
     }
+
+    // Cours JPQL / Native Query : INSERT via nativeQuery = true
+    @Operation(summary = "Insérer un équipement via Native Query (@Modifying)", description = "Démontre l'insertion par requête SQL native (INSERT n'étant pas supporté en JPQL)")
+    @PostMapping("/native/insert")
+    public int insertEquipementNative(@RequestParam("libelle") String libelle) {
+        return equipementService.insertEquipementNative(libelle);
+    }
 }

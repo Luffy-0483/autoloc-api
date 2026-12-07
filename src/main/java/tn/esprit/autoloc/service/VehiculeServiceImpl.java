@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
@@ -12,6 +13,9 @@ import tn.esprit.autoloc.repository.EquipementRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
 import tn.esprit.autoloc.service.journalisation.JournalisationService;
 import tn.esprit.autoloc.service.validation.VehiculeValidator;
+import tn.esprit.autoloc.web.dto.CategorieTarifMoyenDTO;
+import tn.esprit.autoloc.web.dto.VehiculeStatsDTO;
+import tn.esprit.autoloc.web.dto.VehiculeTarifDTO;
 import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
 import java.math.BigDecimal;
@@ -210,5 +214,54 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     public List<Vehicule> findAllOrderByTarifDesc() {
         return vehiculeRepository.findAllByOrderByTarifJournalierDesc();
+    }
+
+    // ==================== ATELIER & COURS JPQL ====================
+
+    @Override
+    public List<Vehicule> getVehiculesByAgence(Long idAgence) {
+        return vehiculeRepository.getVehiculesByAgence(idAgence);
+    }
+
+    @Override
+    public List<Object[]> countVehiculesByAgence() {
+        return vehiculeRepository.countVehiculesByAgence();
+    }
+
+    @Override
+    public List<VehiculeTarifDTO> findVehiculesTarifWithAgence() {
+        return vehiculeRepository.findVehiculesTarifWithAgence();
+    }
+
+    @Override
+    public List<Vehicule> findVehiculesAboveAverageTarif() {
+        return vehiculeRepository.findVehiculesAboveAverageTarif();
+    }
+
+    @Override
+    public List<Vehicule> findVehiculesByEquipementId(Long idEquipement) {
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement introuvable avec l'id : " + idEquipement));
+        return vehiculeRepository.findVehiculesByEquipement(equipement);
+    }
+
+    @Override
+    public VehiculeStatsDTO getVehiculeStats() {
+        return vehiculeRepository.getVehiculeStats();
+    }
+
+    @Override
+    public List<CategorieTarifMoyenDTO> findCategoriesWithHighAverageTarif(Double seuil) {
+        return vehiculeRepository.findCategoriesWithHighAverageTarif(seuil);
+    }
+
+    @Override
+    @Transactional
+    public int updateStatutVehicule(StatutVehicule statut, Long idVehicule) {
+        if (!vehiculeRepository.existsById(idVehicule)) {
+            throw new ResourceNotFoundException("Vehicule introuvable avec l'id : " + idVehicule);
+        }
+        journalisationService.journaliser("Mise à jour JPQL du statut du véhicule " + idVehicule + " -> " + statut);
+        return vehiculeRepository.updateStatutVehicule(statut, idVehicule);
     }
 }

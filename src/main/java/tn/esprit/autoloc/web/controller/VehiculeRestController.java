@@ -5,8 +5,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.CategorieTarifMoyenDTO;
+import tn.esprit.autoloc.web.dto.VehiculeStatsDTO;
+import tn.esprit.autoloc.web.dto.VehiculeTarifDTO;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -179,5 +183,65 @@ public class VehiculeRestController {
     @GetMapping("/tries-tarif-decroissant")
     public List<Vehicule> findAllOrderByTarifDesc() {
         return vehiculeService.findAllOrderByTarifDesc();
+    }
+
+    // ==================== ATELIER & COURS JPQL ====================
+
+    // Atelier JPQL 1 : Afficher les véhicules appartenant à une agence donnée
+    @Operation(summary = "Véhicules d'une agence via JPQL (Atelier 1)", description = "Retourne tous les véhicules appartenant à l'agence spécifiée")
+    @GetMapping("/jpql/par-agence/{agence-id}")
+    public List<Vehicule> getVehiculesByAgence(@PathVariable("agence-id") Long idAgence) {
+        return vehiculeService.getVehiculesByAgence(idAgence);
+    }
+
+    // Atelier JPQL 3 : Compter le nombre de véhicules de chaque agence
+    @Operation(summary = "Nombre de véhicules par agence via JPQL GROUP BY (Atelier 3)", description = "Retourne pour chaque agence son nom et le nombre de véhicules rattachés")
+    @GetMapping("/jpql/count-par-agence")
+    public List<Object[]> countVehiculesByAgence() {
+        return vehiculeService.countVehiculesByAgence();
+    }
+
+    // Cours JPQL : Projection DTO avec jointure (SELECT NEW ... JOIN)
+    @Operation(summary = "Tarifs des véhicules avec agence via DTO JPQL", description = "Projection directe en VehiculeTarifDTO via SELECT NEW et JOIN")
+    @GetMapping("/jpql/tarifs-dto")
+    public List<VehiculeTarifDTO> findVehiculesTarifWithAgence() {
+        return vehiculeService.findVehiculesTarifWithAgence();
+    }
+
+    // Cours JPQL : Requête imbriquée (tarif > AVG)
+    @Operation(summary = "Véhicules au-dessus du tarif moyen (Requête imbriquée JPQL)", description = "Retourne les véhicules dont le tarif est supérieur à la moyenne générale")
+    @GetMapping("/jpql/au-dessus-moyenne")
+    public List<Vehicule> findVehiculesAboveAverageTarif() {
+        return vehiculeService.findVehiculesAboveAverageTarif();
+    }
+
+    // Cours JPQL : MEMBER OF (@ManyToMany)
+    @Operation(summary = "Véhicules possédant un équipement via MEMBER OF", description = "Utilise l'opérateur JPQL MEMBER OF sur la relation @ManyToMany")
+    @GetMapping("/jpql/par-equipement/{equipement-id}")
+    public List<Vehicule> findVehiculesByEquipementId(@PathVariable("equipement-id") Long idEquipement) {
+        return vehiculeService.findVehiculesByEquipementId(idEquipement);
+    }
+
+    // Cours JPQL : Fonctions d'agrégation (COUNT, AVG, MAX, MIN)
+    @Operation(summary = "Statistiques globales du parc via agrégation JPQL", description = "Retourne VehiculeStatsDTO (COUNT, AVG, MAX, MIN)")
+    @GetMapping("/jpql/stats")
+    public VehiculeStatsDTO getVehiculeStats() {
+        return vehiculeService.getVehiculeStats();
+    }
+
+    // Cours JPQL : GROUP BY & HAVING avec DTO
+    @Operation(summary = "Catégories à tarif moyen élevé via GROUP BY & HAVING", description = "Retourne les catégories dont le tarif moyen dépasse le seuil fourni")
+    @GetMapping("/jpql/categories-tarif-eleve")
+    public List<CategorieTarifMoyenDTO> findCategoriesWithHighAverageTarif(
+            @RequestParam(name = "seuil", defaultValue = "100.0") Double seuil) {
+        return vehiculeService.findCategoriesWithHighAverageTarif(seuil);
+    }
+
+    // Cours JPQL : UPDATE avec @Modifying
+    @Operation(summary = "Modifier le statut d'un véhicule via JPQL @Modifying", description = "Met à jour directement le statut d'un véhicule par requête UPDATE JPQL")
+    @PutMapping("/jpql/update-statut/{vehicule-id}")
+    public int updateStatutVehicule(@PathVariable("vehicule-id") Long idVehicule,
+                                    @RequestParam("statut") StatutVehicule statut) {
+        return vehiculeService.updateStatutVehicule(statut, idVehicule);
     }
 }

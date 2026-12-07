@@ -2,6 +2,9 @@ package tn.esprit.autoloc.service.isp;
 
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.web.dto.CategorieTarifMoyenDTO;
+import tn.esprit.autoloc.web.dto.VehiculeStatsDTO;
+import tn.esprit.autoloc.web.dto.VehiculeTarifDTO;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -59,4 +62,27 @@ public interface IVehiculeConsultationService {
 
     // Scénario 18
     List<Vehicule> findAllOrderByTarifDesc();
+
+    // ==================== ATELIER & COURS JPQL ====================
+
+    // Atelier JPQL 1
+    List<Vehicule> getVehiculesByAgence(Long idAgence);
+
+    // Atelier JPQL 3
+    List<Object[]> countVehiculesByAgence();
+
+    // Cours JPQL : Projection DTO avec jointure
+    List<VehiculeTarifDTO> findVehiculesTarifWithAgence();
+
+    // Cours JPQL : Requête imbriquée
+    List<Vehicule> findVehiculesAboveAverageTarif();
+
+    // Cours JPQL : MEMBER OF (@ManyToMany)
+    List<Vehicule> findVehiculesByEquipementId(Long idEquipement);
+
+    // Cours JPQL : Fonctions d'agrégation
+    VehiculeStatsDTO getVehiculeStats();
+
+    // Cours JPQL : GROUP BY & HAVING
+    List<CategorieTarifMoyenDTO> findCategoriesWithHighAverageTarif(Double seuil);
 }
