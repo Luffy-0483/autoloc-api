@@ -49,6 +49,7 @@ public class EquipementServiceImpl implements IEquipementService {
     }
 
     @Override
+    @Transactional
     public void affecterEquipementAVehicule(Long idEquipement, Long idVehicule) {
         Equipement equipement = retrieveEquipement(idEquipement);
         Vehicule vehicule = vehiculeRepository.findById(idVehicule)

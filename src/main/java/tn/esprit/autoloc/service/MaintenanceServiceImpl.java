@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.MaintenanceRepository;
@@ -48,6 +49,7 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     }
 
     @Override
+    @Transactional
     public void affecterMaintenanceAVehicule(Long idMaintenance, Long idVehicule) {
         Maintenance maintenance = retrieveMaintenance(idMaintenance);
         Vehicule vehicule = vehiculeRepository.findById(idVehicule)

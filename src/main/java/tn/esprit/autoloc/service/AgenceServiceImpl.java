@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.repository.AgenceRepository;
@@ -47,6 +48,7 @@ public class AgenceServiceImpl implements IAgenceService {
     }
 
     @Override
+    @Transactional
     public void affecterEmployeAAgence(Long idEmploye, Long idAgence) {
         Agence agence = retrieveAgence(idAgence);
         Employe employe = employeRepository.findById(idEmploye)

@@ -100,6 +100,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
      * Scénario 2 : Rattachement d'un véhicule neuf à une agence (ex: agence de Sfax).
      */
     @Override
+    @Transactional
     public Vehicule affecterVehicule(Long idVehicule, Long idAgence) {
         Vehicule vehicule = retrieveVehicule(idVehicule);
         Agence agence = agenceRepository.findById(idAgence)
@@ -118,6 +119,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
      * Scénario 3 : Installation d'un équipement (ex: siège bébé) sur un véhicule (@ManyToMany).
      */
     @Override
+    @Transactional
     public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
         Vehicule vehicule = retrieveVehicule(idVehicule);
         Equipement equipement = equipementRepository.findById(idEquipement)
@@ -139,6 +141,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
      * Scénario 3 : Retrait d'un équipement (ex: siège bébé) du véhicule au retour (@ManyToMany).
      */
     @Override
+    @Transactional
     public Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement) {
         Vehicule vehicule = retrieveVehicule(idVehicule);
         Equipement equipement = equipementRepository.findById(idEquipement)

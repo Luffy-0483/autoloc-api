@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.pattern.factory.PaiementProcessor;
@@ -50,6 +51,7 @@ public class PaiementServiceImpl implements IPaiementService {
     }
 
     @Override
+    @Transactional
     public Paiement ajouterPaiementEtAffecterAContrat(Paiement paiement, Long idContrat) {
         Contrat contrat = contratRepository.findById(idContrat)
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat introuvable avec l'id : " + idContrat));
