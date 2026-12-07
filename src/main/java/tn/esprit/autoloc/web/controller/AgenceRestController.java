@@ -59,4 +59,18 @@ public class AgenceRestController {
                                       @PathVariable("agence-id") Long agenceId) {
         agenceService.affecterEmployeAAgence(employeId, agenceId);
     }
+
+    // Scénario 4 : Rechercher les agences situées dans une ville donnée
+    @Operation(summary = "Rechercher les agences par ville (Scénario 4)", description = "Retourne les agences situées dans la ville spécifiée")
+    @GetMapping("/par-ville")
+    public List<Agence> findByVille(@RequestParam("ville") String ville) {
+        return agenceService.findByVille(ville);
+    }
+
+    // Scénario 7 : Rechercher les agences dont le nom se termine par une chaîne saisie
+    @Operation(summary = "Rechercher les agences dont le nom se termine par (Scénario 7)", description = "Retourne les agences dont le nom finit par le suffixe saisi")
+    @GetMapping("/nom-termine-par")
+    public List<Agence> findByNomEndingWith(@RequestParam("suffixe") String suffixe) {
+        return agenceService.findByNomEndingWith(suffixe);
+    }
 }

@@ -17,4 +17,10 @@ public interface IAgenceService {
     Agence modifyAgence(Agence agence);
 
     void affecterEmployeAAgence(Long idEmploye, Long idAgence);
+
+    // Scénario 4
+    List<Agence> findByVille(String ville);
+
+    // Scénario 7
+    List<Agence> findByNomEndingWith(String suffixe);
 }

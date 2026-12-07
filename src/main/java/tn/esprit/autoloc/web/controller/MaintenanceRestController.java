@@ -3,10 +3,12 @@ package tn.esprit.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.service.IMaintenanceService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Tag(name = "Gestion des Maintenances", description = "Endpoints de gestion des entretiens et réparations de véhicules")
@@ -58,5 +60,14 @@ public class MaintenanceRestController {
     public void affecterMaintenanceAVehicule(@PathVariable("maintenance-id") Long maintenanceId,
                                             @PathVariable("vehicule-id") Long vehiculeId) {
         maintenanceService.affecterMaintenanceAVehicule(maintenanceId, vehiculeId);
+    }
+
+    // Scénario 16 : Rechercher les maintenances dont la date de fin est comprise entre deux dates
+    @Operation(summary = "Maintenances terminées entre deux dates (Scénario 16)", description = "Retourne les maintenances dont la date de fin est comprise entre dateDebut et dateFin (format YYYY-MM-DD)")
+    @GetMapping("/date-fin-entre")
+    public List<Maintenance> findByDateFinBetween(
+            @RequestParam("dateDebut") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam("dateFin") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return maintenanceService.findByDateFinBetween(dateDebut, dateFin);
     }
 }

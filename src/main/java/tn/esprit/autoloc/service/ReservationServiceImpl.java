@@ -13,6 +13,7 @@ import tn.esprit.autoloc.service.notification.NotificationService;
 import tn.esprit.autoloc.service.validation.ReservationValidator;
 import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -87,5 +88,15 @@ public class ReservationServiceImpl implements IReservationService {
         reservationSubject.notifierObservateurs(saved, "RESERVATION_AFFECTEE");
         notificationService.notifierCreationReservation(saved);
         return saved;
+    }
+
+    @Override
+    public List<Reservation> findByDateDebutAfter(LocalDate date) {
+        return reservationRepository.findByDateDebutAfter(date);
+    }
+
+    @Override
+    public List<Reservation> findByDateFinBefore(LocalDate date) {
+        return reservationRepository.findByDateFinBefore(date);
     }
 }

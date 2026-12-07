@@ -3,10 +3,12 @@ package tn.esprit.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.service.IReservationService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Tag(name = "Gestion des Réservations", description = "Endpoints de gestion des réservations de véhicules par les clients")
@@ -59,5 +61,21 @@ public class ReservationRestController {
                                                   @PathVariable("client-id") Long clientId,
                                                   @PathVariable("vehicule-id") Long vehiculeId) {
         return reservationService.creerReservationEtAffecter(reservation, clientId, vehiculeId);
+    }
+
+    // Scénario 14 : Rechercher les réservations dont la date de début est postérieure à une date donnée
+    @Operation(summary = "Réservations débutant après une date (Scénario 14)", description = "Retourne les réservations dont la date de début est postérieure à la date fournie (format YYYY-MM-DD)")
+    @GetMapping("/date-debut-apres")
+    public List<Reservation> findByDateDebutAfter(
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return reservationService.findByDateDebutAfter(date);
+    }
+
+    // Scénario 15 : Rechercher les réservations dont la date de fin est antérieure à une date donnée
+    @Operation(summary = "Réservations finissant avant une date (Scénario 15)", description = "Retourne les réservations dont la date de fin est antérieure à la date fournie (format YYYY-MM-DD)")
+    @GetMapping("/date-fin-avant")
+    public List<Reservation> findByDateFinBefore(
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return reservationService.findByDateFinBefore(date);
     }
 }

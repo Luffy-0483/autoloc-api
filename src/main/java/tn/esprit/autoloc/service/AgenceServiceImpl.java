@@ -54,4 +54,14 @@ public class AgenceServiceImpl implements IAgenceService {
         employe.setAgence(agence);
         employeRepository.save(employe);
     }
+
+    @Override
+    public List<Agence> findByVille(String ville) {
+        return agenceRepository.findByVille(ville);
+    }
+
+    @Override
+    public List<Agence> findByNomEndingWith(String suffixe) {
+        return agenceRepository.findByNomEndingWithIgnoreCase(suffixe);
+    }
 }

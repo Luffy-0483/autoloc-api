@@ -8,6 +8,7 @@ import tn.esprit.autoloc.repository.MaintenanceRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
 import tn.esprit.autoloc.web.exception.ResourceNotFoundException;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -53,5 +54,10 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicule introuvable avec l'id : " + idVehicule));
         maintenance.setVehicule(vehicule);
         maintenanceRepository.save(maintenance);
+    }
+
+    @Override
+    public List<Maintenance> findByDateFinBetween(LocalDate dateDebut, LocalDate dateFin) {
+        return maintenanceRepository.findByDateFinBetween(dateDebut, dateFin);
     }
 }
